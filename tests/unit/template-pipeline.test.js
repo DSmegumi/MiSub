@@ -15,6 +15,23 @@ const SS2022_V2RAY_PLUGIN_NODE =
     'ss://MjAyMi1ibGFrZTMtYWVzLTI1Ni1nY206TldSak1UVmxNVFZtTWpnMU5HRTVaRGsxT1dJd1pUUm1ZbVJrTnpkaU5qTT0@cf.090227.xyz:8080?plugin=v2ray-plugin%3Bmode%3Dwebsocket%3Bhost%3Dss.2227tsj.workers.dev%3Bpath%3D%2F%3Fenc%5C%3D2022-blake3-aes-256-gcm%3Bmux%3D0#2022-blake3-aes-256-gcm';
 
 describe('Template pipeline', () => {
+    it('preserves Aethersailor non-capturing groups after the inline case flag', () => {
+        const model = parseIniTemplate(
+            [
+                '[custom]',
+                'custom_proxy_group=低倍率节点`url-test`(?i)(?:低倍|0[.]5x)`https://example.org`300,,50',
+                'custom_proxy_group=香港节点`url-test`(?i)(?:香港|(?<![a-z])HK(?![a-z]))',
+                'custom_proxy_group=旧版`select`(US|美国)`[]DIRECT',
+            ].join('\n')
+        );
+        const [low, hk, legacy] = model.groups;
+        expect(new RegExp(low.filters[0], 'i').test('US 低倍率')).toBe(true);
+        expect(new RegExp(hk.filters[0], 'i').test('hk-01')).toBe(true);
+        expect(new RegExp(hk.filters[0], 'i').test('shk')).toBe(false);
+        expect(legacy.filters).toEqual(['US|美国']);
+        expect(legacy.members).toContain('DIRECT');
+    });
+
     it('preserves no-resolve on template IP rules so proxy domains do not require local DNS for matching', () => {
         const rendered = renderClashFromIniTemplate(
             `

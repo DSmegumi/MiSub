@@ -161,6 +161,11 @@ function parseAclProxyGroupLine(line) {
             }
             continue;
         }
+        // MiSub already uses the i flag. Keep the entire group after Aethersailor's prefix.
+        if (part.startsWith('(?i)') && part.length > 4) {
+            filters.push(part.slice(4));
+            continue;
+        }
         // 支持 ACL4SSR 正则过滤器，如 .* 或 (HK|TW|SG)
         if (part === '.*' || (part.startsWith('(') && part.endsWith(')'))) {
             const filterValue = part === '.*' ? '.*' : part.slice(1, -1);
